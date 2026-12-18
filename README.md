@@ -6,7 +6,7 @@ Research Intelligence Lab (RIL) is a local-first research workspace for explorin
 
 ### Browser-only preview
 
-Open [`trial.html`](trial.html) directly in a modern browser. It starts with a small sample from the synthetic plant-growth dataset. Choose a numeric feature to view its distribution, or select a UTF-8 CSV (up to 10 MiB) to see a table preview and basic profile.
+Open [`trial.html`](trial.html) directly in a modern browser. It starts with sample rows from the synthetic plant-growth dataset. Choose a numeric feature to view its distribution, or select a UTF-8 CSV (up to 10 MiB) to see a table preview and basic profile.
 
 The HTML preview runs entirely in your browser: it does not upload your CSV, require an account, or connect to a RIL service. It is a lightweight preview, not a substitute for the analysis tools in the full app.
 
@@ -38,10 +38,10 @@ Open the local URL printed by Streamlit. In **Discovery Explorer**, upload [`dat
 | --- | --- |
 | **Research Workflow** | An interactive, rotatable guide to the research process, with navigation between stages. |
 | **Discovery Explorer** | Dataset profiling, distributions, IQR outlier flags, Pearson correlations, Welch two-sample tests, Ward clustering, and Markdown report downloads. |
-| **Research Gap Mapper** | Crossref publication search, publication-type filters, title themes, an illustrative 3D literature web, topic groups, and downloadable metadata or a saved session collection. |
+| **Research Gap Mapper** | Search Crossref for up to 1,000 publications, filter by publication type, inspect title themes, explore an illustrative 3D literature web, group topics, and download metadata or a saved session collection. |
 | **Model Training** | Batch-based online k-means training from a local CSV, with CPU support and optional CUDA acceleration. Download trained model details as JSON. |
 
-Crossref search needs an internet connection. Search results and the literature visualization are aids for discovery—not evidence that a research gap is novel.
+Crossref search needs an internet connection and may return fewer unique records than requested. Search results and the literature visualization are aids for discovery—not evidence that a research gap is novel.
 
 ## Data and methods
 
@@ -50,8 +50,8 @@ Crossref search needs an internet connection. Search results and the literature 
 - Outlier flags use Tukey fences at 1.5 times the interquartile range. Review flagged observations against the source data; a flag is not a finding.
 - Welch's two-sided t test compares independent groups without assuming equal variances. It requires at least two finite observations in each group. The app does not adjust for multiple comparisons.
 - Ward clustering standardizes complete numeric rows, uses Euclidean distance, and is limited to 2,000 input rows in the Explorer.
-- Literature metadata and deposited references come from Crossref and may be incomplete. Topic groups are based on title-word overlap and are exploratory.
-- The Model Training page and CLI read local CSVs in batches, standardize selected numeric features, and skip rows with missing or non-finite selected values. The model is online k-means; it is not a general-purpose language model.
+- Crossref metadata, titles, abstracts, and deposited references may be incomplete. Topic groups use title-word overlap and are exploratory.
+- The Model Training page and CLI make two passes over a local CSV, standardize selected numeric features, and skip rows with missing or non-finite selected values. The model is online k-means; it is not a general-purpose language model.
 
 Review [`docs/methodology.md`](docs/methodology.md) for additional assumptions and limitations. Reports include a UTC timestamp and input hash but do not capture all environment and provenance information needed for exact reproduction.
 
@@ -74,7 +74,9 @@ For an NVIDIA GPU with a compatible CUDA 12 driver, install the optional depende
 .\.venv\Scripts\python.exe -c "from ril.training import gpu_status; print(gpu_status())"
 ```
 
-On macOS or Linux, use `.venv/bin/python` in place of the Windows executable. CUDA requires compatible NVIDIA hardware and drivers; CPU training remains available without it. See the [CuPy installation guide](https://docs.cupy.dev/en/stable/install.html) for platform and CUDA compatibility details.
+On macOS or Linux, use `.venv/bin/python` in place of the Windows executable. CUDA requires compatible NVIDIA hardware and drivers; CPU training remains available without it. Choose a smaller batch size if GPU memory is limited. See the [CuPy installation guide](https://docs.cupy.dev/en/stable/install.html) for platform and CUDA compatibility details.
+
+In one benchmark on an RTX 2050, training on 1,000,000 synthetic rows with two features and three clusters took 1.76 seconds on CPU and 16.12 seconds on CUDA, including CSV processing and GPU initialization. This is a single hardware-specific run, not a performance guarantee; results vary by machine and workload.
 
 ## Tests
 
@@ -112,9 +114,10 @@ docs/                   Architecture, methodology, decisions, and project notes
 handoff/                Project handoff notes
 requirements.txt        Core Python dependencies
 requirements-gpu.txt    Optional CUDA dependency
-.github/                 CI workflow and GitHub issue/PR templates
+.github/                CI workflow and GitHub issue/PR templates
 CONTRIBUTING.md         Contribution guide
 SECURITY.md             Security reporting policy
+LICENSE                 MIT License
 ```
 
 For architecture and project notes, see [`docs/architecture.md`](docs/architecture.md), [`docs/decisions.md`](docs/decisions.md), and [`docs/roadmap.md`](docs/roadmap.md).
