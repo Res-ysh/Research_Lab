@@ -121,4 +121,4 @@ For architecture and project notes, see [`docs/architecture.md`](docs/architectu
 
 ## License
 
-This repository does not currently include an open-source license. Until one is selected and added, do not assume permission to reuse, modify, or distribute the code.
+This project is licensed under the [MIT License](LICENSE). Copyright (c) 2026 Res-ysh.
