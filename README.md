@@ -1,21 +1,20 @@
 # Research Intelligence Lab
 
-Research Intelligence Lab (RIL) is a local-first workspace for exploratory data analysis, literature discovery, and scalable clustering. It combines a Python/Streamlit application with a no-install HTML preview.
+Research Intelligence Lab (RIL) is a local-first research workspace for exploring datasets, discovering related literature, and training clustering models. The full application is built with Python and Streamlit. A standalone HTML preview is included for a quick, browser-only CSV exploration.
 
-> **Try the HTML demo:** open [`trial.html`](./trial.html) in a browser. It includes a synthetic dataset and can profile a CSV locally in your browser. No account is needed, and this preview does not upload data. For the complete application, follow the setup below.
+## Try it
 
-## What it does
+### Browser-only preview
 
-- **Research workflow:** interactive guide through the research process.
-- **Discovery Explorer:** profile UTF-8 CSVs up to 10 MiB, inspect distributions and IQR outliers, calculate pairwise Pearson correlations, run independent-group Welch t tests, perform Ward clustering, and download a Markdown report.
-- **Research Gap Mapper:** search Crossref publication metadata, inspect title themes and citation links, explore an illustrative 3D literature web, and save or download a session collection. Internet access is required for Crossref searches.
-- **Model Training:** train a streaming online k-means model from a local CSV in batches, using CPU or optional CUDA acceleration, then download the model as JSON.
+Open [`trial.html`](trial.html) directly in a modern browser. It starts with a small sample from the synthetic plant-growth dataset. Choose a numeric feature to view its distribution, or select a UTF-8 CSV (up to 10 MiB) to see a table preview and basic profile.
 
-RIL is an exploratory research aid. Its output does not establish causation, statistical significance across uncorrected multiple tests, or novelty of a research gap. Review the assumptions and limitations in [`docs/methodology.md`](docs/methodology.md).
+The HTML preview runs entirely in your browser: it does not upload your CSV, require an account, or connect to a RIL service. It is a lightweight preview, not a substitute for the analysis tools in the full app.
 
-## Run the full application
+### Full application
 
-Python 3.11 or 3.12 is recommended. From the repository directory, run these commands in PowerShell:
+Use Python 3.11 or 3.12. From the repository directory, create an environment, install the core dependencies, and start Streamlit:
+
+**Windows PowerShell**
 
 ```powershell
 python -m venv .venv
@@ -23,40 +22,87 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m streamlit run app.py
 ```
 
-Streamlit prints a local URL to open in your browser. Upload `datasets/plant_growth_demo.csv` in Discovery Explorer to try the analysis tools; it is synthetic example data.
+**macOS / Linux**
 
-Run the test suite with:
-
-```powershell
-.\.venv\Scripts\python.exe -m pytest -q
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m streamlit run app.py
 ```
 
-## Train a model from a local CSV
+Open the local URL printed by Streamlit. In **Discovery Explorer**, upload [`datasets/plant_growth_demo.csv`](datasets/plant_growth_demo.csv) to try the analysis workflow. This dataset is synthetic.
 
-The Model Training page and CLI read local files in batches, so they are suitable for CSVs larger than the Explorer's upload limit. The trainer standardizes selected numeric features and skips rows with missing or non-finite feature values. It makes two passes over the CSV and produces an online k-means model; it does not train a general-purpose language model.
+## Workspaces
+
+| Workspace | What it provides |
+| --- | --- |
+| **Research Workflow** | An interactive, rotatable guide to the research process, with navigation between stages. |
+| **Discovery Explorer** | Dataset profiling, distributions, IQR outlier flags, Pearson correlations, Welch two-sample tests, Ward clustering, and Markdown report downloads. |
+| **Research Gap Mapper** | Crossref publication search, publication-type filters, title themes, an illustrative 3D literature web, topic groups, and downloadable metadata or a saved session collection. |
+| **Model Training** | Batch-based online k-means training from a local CSV, with CPU support and optional CUDA acceleration. Download trained model details as JSON. |
+
+Crossref search needs an internet connection. Search results and the literature visualization are aids for discovery—not evidence that a research gap is novel.
+
+## Data and methods
+
+- The Discovery Explorer accepts nonempty UTF-8 CSV files up to **10 MiB** and shows row, column, duplicate, type, and missing-value summaries.
+- Correlations use pairwise finite observations and require at least three nonconstant pairs. Correlation does not establish causation.
+- Outlier flags use Tukey fences at 1.5 times the interquartile range. Review flagged observations against the source data; a flag is not a finding.
+- Welch's two-sided t test compares independent groups without assuming equal variances. It requires at least two finite observations in each group. The app does not adjust for multiple comparisons.
+- Ward clustering standardizes complete numeric rows, uses Euclidean distance, and is limited to 2,000 input rows in the Explorer.
+- Literature metadata and deposited references come from Crossref and may be incomplete. Topic groups are based on title-word overlap and are exploratory.
+- The Model Training page and CLI read local CSVs in batches, standardize selected numeric features, and skip rows with missing or non-finite selected values. The model is online k-means; it is not a general-purpose language model.
+
+Review [`docs/methodology.md`](docs/methodology.md) for additional assumptions and limitations. Reports include a UTC timestamp and input hash but do not capture all environment and provenance information needed for exact reproduction.
+
+## Train a model from the command line
+
+The CLI can process a local CSV in batches, including files larger than the Explorer's upload limit:
 
 ```powershell
 .\.venv\Scripts\python.exe -m ril.training datasets/plant_growth_demo.csv --features water_ml height_cm --clusters 3 --device auto --output model.json
 ```
 
-The output path must not already exist. `--device` accepts `auto`, `cpu`, or `cuda`. Auto may select CUDA for larger feature/cluster combinations when a working CUDA setup is detected; it is a heuristic, not a performance guarantee. CPU training works without GPU dependencies.
+On macOS or Linux, replace the Python executable with `.venv/bin/python`. The output path must not already exist. `--device` accepts `auto`, `cpu`, or `cuda`; CPU works without GPU dependencies. Auto may select CUDA for larger feature/cluster combinations when a compatible setup is available. This is a heuristic, not a guarantee of better performance.
 
-For an NVIDIA GPU with a compatible CUDA 12 driver, install the optional dependencies:
+### Optional NVIDIA CUDA support
+
+For an NVIDIA GPU with a compatible CUDA 12 driver, install the optional dependencies into the same environment:
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -r requirements-gpu.txt
 .\.venv\Scripts\python.exe -c "from ril.training import gpu_status; print(gpu_status())"
 ```
 
-See the [CuPy installation guide](https://docs.cupy.dev/en/stable/install.html) for platform and CUDA compatibility details. GPU support requires compatible NVIDIA hardware and drivers and is not available on every computer.
+On macOS or Linux, use `.venv/bin/python` in place of the Windows executable. CUDA requires compatible NVIDIA hardware and drivers; CPU training remains available without it. See the [CuPy installation guide](https://docs.cupy.dev/en/stable/install.html) for platform and CUDA compatibility details.
 
-## Repository layout
+## Tests
+
+Run the test suite from the repository root:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q
+```
+
+On macOS or Linux:
+
+```bash
+.venv/bin/python -m pytest -q
+```
+
+## Privacy and responsible use
+
+RIL is designed to run locally. CSV analysis and model training use files provided on the machine running the app. The Research Gap Mapper sends literature queries to Crossref over the internet. The standalone HTML preview processes selected files in the browser and does not send them to a server.
+
+Treat all statistical output as exploratory. Check study design, assumptions, data quality, and relevant literature before drawing conclusions. In particular, results do not prove causation or novelty.
+
+## Project structure
 
 ```text
-app.py                  Streamlit interface
-trial.html              Standalone, browser-only CSV demo
-ril/                    Data, analysis, literature, reporting, and training modules
-datasets/               Small example CSV datasets
+app.py                  Streamlit application
+trial.html              Browser-only CSV preview
+ril/                    Data, analysis, literature, report, workflow, and training modules
+datasets/               Example CSV files
 tests/                  Automated tests
 docs/                   Architecture, methodology, decisions, and project notes
 handoff/                Project handoff notes
@@ -64,4 +110,4 @@ requirements.txt        Core Python dependencies
 requirements-gpu.txt    Optional CUDA dependency
 ```
 
-For implementation notes, see [`docs/architecture.md`](docs/architecture.md). The trial page is a static preview, not an authenticated or hosted RIL service; no user account or server-side trial is configured in this repository.
+For architecture and project notes, see [`docs/architecture.md`](docs/architecture.md), [`docs/decisions.md`](docs/decisions.md), and [`docs/roadmap.md`](docs/roadmap.md).
