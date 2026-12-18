@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Try a local, browser-only preview of Research Intelligence Lab with a synthetic dataset or your own CSV.">
+  <title>RIL | Research Intelligence Lab trial</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17243b;
+      --muted: #65728a;
+      --line: #e2e8f0;
+      --paper: #ffffff;
+      --wash: #f5f7fb;
+      --blue: #325bd4;
+      --blue-dark: #2346b0;
+      --mint: #d7f4e7;
+      --green: #147852;
+      --amber: #99620b;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--wash); color: var(--ink); }
+    button, select, input { font: inherit; }
+    .topbar {
+      height: 72px; display: flex; align-items: center; justify-content: space-between;
+      padding: 0 clamp(20px, 6vw, 88px); background: var(--paper); border-bottom: 1px solid var(--line);
+    }
+    .brand { display: flex; gap: 12px; align-items: center; font-weight: 750; letter-spacing: -.03em; }
+    .mark { width: 36px; height: 36px; display: grid; place-items: center; color: white; background: var(--blue); border-radius: 11px; font-size: 15px; }
+    .topnote { color: var(--muted); font-size: 13px; }
+    main { max-width: 1180px; margin: auto; padding: 44px 24px 64px; }
+    .hero { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 36px; align-items: end; margin-bottom: 30px; }
+    .eyebrow { color: var(--blue); font-size: 12px; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
+    h1 { margin: 10px 0 12px; font-size: clamp(32px, 5vw, 52px); line-height: 1.04; letter-spacing: -.055em; }
+    .intro { max-width: 690px; color: var(--muted); line-height: 1.65; }
+    .badge { padding: 16px; border: 1px solid #ccebdc; border-radius: 14px; background: #effaf4; color: #236449; font-size: 13px; line-height: 1.5; }
+    .badge strong { display: block; margin-bottom: 4px; color: #18543b; }
+    .workspace { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 18px; align-items: start; }
+    .panel { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 8px 26px #1b2b4a08; }
+    .controls { padding: 22px; }
+    h2 { margin: 0; font-size: 17px; letter-spacing: -.02em; }
+    .subtle { color: var(--muted); font-size: 13px; line-height: 1.5; }
+    .controls .subtle { margin: 8px 0 22px; }
+    .button { display: inline-flex; min-height: 42px; align-items: center; justify-content: center; width: 100%; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; background: white; color: var(--ink); font-weight: 650; cursor: pointer; }
+    .button:hover { border-color: #b7c5df; background: #f8faff; }
+    .button.primary { border-color: var(--blue); background: var(--blue); color: white; }
+    .button.primary:hover { background: var(--blue-dark); }
+    .button + .button, .file-wrap + .button { margin-top: 9px; }
+    .file-wrap { position: relative; }
+    .file-wrap input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+    .field-label { display: block; margin: 22px 0 8px; color: var(--muted); font-size: 12px; font-weight: 700; }
+    select { width: 100%; min-height: 42px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 9px; background: white; color: var(--ink); }
+    .privacy { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; line-height: 1.55; }
+    .results { min-width: 0; }
+    .result-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px; align-items: center; padding: 20px 22px; border-bottom: 1px solid var(--line); }
+    .result-head .subtle { margin: 5px 0 0; }
+    .sample-tag { padding: 6px 9px; border-radius: 99px; background: #eef2ff; color: #435cc0; font-size: 11px; font-weight: 700; }
+    .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 11px; padding: 17px 20px; }
+    .metric { padding: 14px; border: 1px solid var(--line); border-radius: 12px; }
+    .metric span { display: block; color: var(--muted); font-size: 11px; font-weight: 650; }
+    .metric strong { display: block; margin-top: 7px; font-size: 22px; letter-spacing: -.04em; }
+    .analysis { display: grid; grid-template-columns: 1.15fr .85fr; gap: 14px; padding: 0 20px 20px; }
+    .mini-panel { min-width: 0; padding: 16px; border: 1px solid var(--line); border-radius: 13px; }
+    .mini-panel h3 { margin: 0; font-size: 13px; }
+    .mini-panel .subtle { margin: 5px 0 12px; font-size: 11px; }
+    #chart { display: block; width: 100%; height: 185px; }
+    .table-wrap { overflow: auto; max-height: 250px; border: 1px solid var(--line); border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; white-space: nowrap; }
+    th, td { padding: 9px 11px; text-align: left; border-bottom: 1px solid #edf0f5; }
+    th { position: sticky; top: 0; background: #f8faff; color: #53617a; font-size: 11px; }
+    tr:last-child td { border-bottom: 0; }
+    .modules { display: grid; grid-template-columns: repeat(3, 1fr); gap: 13px; margin-top: 20px; }
+    .module { padding: 17px; }
+    .module .icon { width: 32px; height: 32px; display: grid; place-items: center; margin-bottom: 12px; border-radius: 9px; background: #eef2ff; color: var(--blue); font-weight: 800; }
+    .module h3 { margin: 0 0 6px; font-size: 14px; }
+    .module p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+    footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-top: 20px; color: var(--muted); font-size: 12px; }
+    footer a { color: var(--blue); text-decoration: none; font-weight: 650; }
+    footer a:hover { text-decoration: underline; }
+    .notice { margin: 0 20px 20px; color: var(--amber); font-size: 11px; line-height: 1.5; }
+    @media (max-width: 820px) {
+      .hero { grid-template-columns: 1fr; gap: 14px; }
+      .badge { max-width: 440px; }
+      .workspace { grid-template-columns: 1fr; }
+      .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; align-items: center; }
+      .controls h2, .controls .subtle, .privacy { grid-column: 1 / -1; }
+      .controls .subtle { margin: -4px 0 4px; }
+      .controls .button, .file-wrap { margin-top: 0; }
+      .field-label { margin: 0; }
+      .controls select { grid-column: 2; }
+    }
+    @media (max-width: 560px) {
+      .topnote { display: none; }
+      main { padding: 30px 15px 44px; }
+      .metrics { grid-template-columns: repeat(2, 1fr); padding: 13px; }
+      .analysis { grid-template-columns: 1fr; padding: 0 13px 13px; }
+      .modules { grid-template-columns: 1fr; }
+      .controls { padding: 17px; }
+      .result-head { padding: 17px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="mark">R</span><span>Research Intelligence Lab</span></div>
+    <span class="topnote">Local-first research workspace</span>
+  </header>
+  <main>
+    <section class="hero">
+      <div>
+        <div class="eyebrow">Interactive trial preview</div>
+        <h1>Make your next research step clearer.</h1>
+        <p class="intro">Explore a sample dataset or select a CSV from your computer. This lightweight preview profiles the file directly in your browser; the full RIL application adds statistical analysis, literature discovery, and model training.</p>
+      </div>
+      <aside class="badge"><strong>Private by design</strong>This preview processes the CSV in your browser. It does not send the file to a server or require an account.</aside>
+    </section>
+
+    <section class="workspace" aria-label="Interactive CSV preview">
+      <aside class="panel controls">
+        <h2>Start exploring</h2>
+        <p class="subtle">Use the built-in synthetic sample, or try a UTF-8 CSV from your device.</p>
+        <button class="button primary" id="sample-button" type="button">Load sample dataset</button>
+        <div class="file-wrap">
+          <button class="button" type="button">Choose a CSV file</button>
+          <input id="file-input" type="file" accept=".csv,text/csv" aria-label="Choose a CSV file">
+        </div>
+        <label class="field-label" for="feature-select">Numeric feature</label>
+        <select id="feature-select" aria-label="Choose a numeric feature"></select>
+        <div class="privacy">The full application runs locally with Python and Streamlit. CSV upload in the full Explorer is limited to 10 MiB; large local files can be analyzed with the batch training page.</div>
+      </aside>
+
+      <section class="panel results" aria-live="polite">
+        <div class="result-head">
+          <div><h2 id="dataset-title">Plant growth sample</h2><p class="subtle" id="dataset-subtitle">Synthetic example data · loaded in your browser</p></div>
+          <span class="sample-tag" id="dataset-tag">SAMPLE</span>
+        </div>
+        <div class="metrics">
+          <div class="metric"><span>Rows</span><strong id="rows">—</strong></div>
+          <div class="metric"><span>Columns</span><strong id="columns">—</strong></div>
+          <div class="metric"><span>Numeric features</span><strong id="numeric-count">—</strong></div>
+          <div class="metric"><span>Missing cells</span><strong id="missing">—</strong></div>
+        </div>
+        <div class="analysis">
+          <div class="mini-panel"><h3>Feature distribution</h3><p class="subtle" id="chart-caption">Choose a numeric feature to see its distribution.</p><svg id="chart" viewBox="0 0 440 185" role="img" aria-label="Histogram of the selected numeric feature"></svg></div>
+          <div class="mini-panel"><h3>Data preview</h3><p class="subtle" id="table-caption">First rows of the selected dataset</p><div class="table-wrap" id="table-wrap"></div></div>
+        </div>
+        <p class="notice">Exploratory summaries are not research conclusions. Check study design, assumptions, and source data before interpreting results.</p>
+      </section>
+    </section>
+
+    <section class="modules" aria-label="Full application capabilities">
+      <article class="panel module"><div class="icon">01</div><h3>Discovery Explorer</h3><p>Profile data, inspect distributions and outliers, compare groups, cluster observations, and export a Markdown report.</p></article>
+      <article class="panel module"><div class="icon">02</div><h3>Research Gap Mapper</h3><p>Search Crossref metadata, explore recurring title terms and citation links, and save a literature collection.</p></article>
+      <article class="panel module"><div class="icon">03</div><h3>Model Training</h3><p>Train online k-means from local CSVs in batches on CPU, with optional compatible NVIDIA CUDA acceleration.</p></article>
+    </section>
+    <footer><span>Browser-only demo · synthetic sample · no login or remote service configured</span><a href="./README.md">Setup the complete application →</a></footer>
+  </main>
+  <script>
+    const sample = [
+      ["sample_id", "treatment", "water_ml", "height_cm", "temperature_c"],
+      ["P001", "control", "47", "14.59", "20.3"],
+      ["P002", "low", "62", "15.59", "23.1"],
+      ["P003", "high", "84", "19.15", "19.2"],
+      ["P004", "control", "49", "14.53", "20.4"],
+      ["P005", "low", "61", "13.56", "23.2"],
+      ["P006", "high", "82", "17.13", "20.3"],
+      ["P007", "control", "50", "14.05", "23.8"],
+      ["P008", "low", "67", "15.91", "21.0"],
+      ["P009", "high", "78", "17.8", "19.6"],
+      ["P012", "high", "84", "", "19.7"],
+      ["P045", "high", "81", "30.5", "21.2"]
+    ];
+    let rows = [];
+    let headers = [];
+    let sourceName = "Plant growth sample";
+    const $ = (id) => document.getElementById(id);
+    const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[char]);
+
+    function parseCsv(text) {
+      const matrix = [];
+      let row = [];
+      let cell = "";
+      let quoted = false;
+      for (let i = 0; i < text.length; i++) {
+        const char = text[i];
+        if (quoted) {
+          if (char === '"' && text[i + 1] === '"') { cell += '"'; i++; }
+          else if (char === '"') quoted = false;
+          else cell += char;
+        } else if (char === '"' && cell.length === 0) quoted = true;
+        else if (char === ",") { row.push(cell); cell = ""; }
+        else if (char === "\n" || char === "\r") {
+          if (char === "\r" && text[i + 1] === "\n") i++;
+          row.push(cell); matrix.push(row); row = []; cell = "";
+        } else cell += char;
+      }
+      if (quoted) throw new Error("The CSV has an unclosed quoted field.");
+      if (cell.length || row.length) { row.push(cell); matrix.push(row); }
+      while (matrix.length && matrix[matrix.length - 1].every((item) => item.trim() === "")) matrix.pop();
+      if (matrix.length < 2 || !matrix[0].some((item) => item.trim())) throw new Error("Include a header and at least one data row.");
+      const names = matrix[0].map((item, index) => item.trim() || `Column ${index + 1}`);
+      return { names, values: matrix.slice(1).map((cells) => names.map((_, index) => (cells[index] ?? "").trim())) };
+    }
+
+    function loadData(newHeaders, newRows, title, isSample) {
+      headers = newHeaders;
+      rows = newRows;
+      sourceName = title;
+      $("dataset-title").textContent = title;
+      $("dataset-subtitle").textContent = isSample ? "Synthetic example data · loaded in your browser" : "Local CSV · processed in your browser";
+      $("dataset-tag").textContent = isSample ? "SAMPLE" : "LOCAL FILE";
+      $("rows").textContent = rows.length.toLocaleString();
+      $("columns").textContent = headers.length.toLocaleString();
+      $("missing").textContent = rows.reduce((count, row) => count + row.filter((value) => value === "").length, 0).toLocaleString();
+      const numeric = headers.map((header, index) => ({ header, index })).filter(({ index }) => {
+        const values = rows.map((row) => row[index]).filter((value) => value !== "");
+        return values.length > 0 && values.every((value) => Number.isFinite(Number(value)));
+      });
+      $("numeric-count").textContent = numeric.length.toLocaleString();
+      const select = $("feature-select");
+      select.replaceChildren(...numeric.map(({ header, index }) => {
+        const option = document.createElement("option");
+        option.value = String(index);
+        option.textContent = header;
+        return option;
+      }));
+      if (!numeric.length) {
+        const option = document.createElement("option");
+        option.textContent = "No numeric columns";
+        option.value = "";
+        select.append(option);
+      }
+      select.disabled = numeric.length === 0;
+      select.onchange = drawHistogram;
+      renderTable();
+      drawHistogram();
+    }
+
+    function renderTable() {
+      const shownHeaders = headers.slice(0, 8);
+      const head = shownHeaders.map((name) => `<th>${escapeHtml(name)}</th>`).join("");
+      const body = rows.slice(0, 8).map((row) => `<tr>${shownHeaders.map((_, index) => `<td>${escapeHtml(row[index] ?? "")}</td>`).join("")}</tr>`).join("");
+      $("table-wrap").innerHTML = `<table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+      $("table-caption").textContent = `Showing ${Math.min(rows.length, 8)} of ${rows.length.toLocaleString()} rows`;
+    }
+
+    function drawHistogram() {
+      const feature = $("feature-select").selectedOptions[0]?.textContent || "";
+      const index = Number($("feature-select").value);
+      const values = rows.map((row) => Number(row[index])).filter(Number.isFinite);
+      const svg = $("chart");
+      svg.replaceChildren();
+      if (!values.length) {
+        $("chart-caption").textContent = "No numeric values available for a distribution.";
+        return;
+      }
+      const min = values.reduce((current, value) => Math.min(current, value), Infinity);
+      const max = values.reduce((current, value) => Math.max(current, value), -Infinity);
+      const binCount = Math.min(8, Math.max(1, Math.ceil(Math.sqrt(values.length))));
+      const bins = Array(binCount).fill(0);
+      for (const value of values) {
+        const slot = max === min ? 0 : Math.min(binCount - 1, Math.floor((value - min) / (max - min) * binCount));
+        bins[slot]++;
+      }
+      const maxBin = Math.max(...bins);
+      const ns = "http://www.w3.org/2000/svg";
+      bins.forEach((count, i) => {
+        const width = 392 / binCount - 5;
+        const height = count / maxBin * 126;
+        const rect = document.createElementNS(ns, "rect");
+        rect.setAttribute("x", String(24 + i * (392 / binCount)));
+        rect.setAttribute("y", String(145 - height));
+        rect.setAttribute("width", String(width));
+        rect.setAttribute("height", String(height));
+        rect.setAttribute("rx", "4");
+        rect.setAttribute("fill", i === Math.floor(binCount / 2) ? "#325bd4" : "#91a8ed");
+        svg.append(rect);
+        const label = document.createElementNS(ns, "text");
+        label.setAttribute("x", String(24 + i * (392 / binCount) + width / 2));
+        label.setAttribute("y", "166");
+        label.setAttribute("text-anchor", "middle");
+        label.setAttribute("fill", "#65728a");
+        label.setAttribute("font-size", "10");
+        label.textContent = String(count);
+        svg.append(label);
+      });
+      const axis = document.createElementNS(ns, "path");
+      axis.setAttribute("d", "M20 146 H420");
+      axis.setAttribute("stroke", "#dce3ef");
+      svg.append(axis);
+      $("chart-caption").textContent = `${feature} · ${values.length} finite values · range ${min} to ${max}`;
+    }
+
+    $("sample-button").addEventListener("click", () => loadData(sample[0], sample.slice(1), "Plant growth sample", true));
+    $("file-input").addEventListener("change", async (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+      if (file.size > 10 * 1024 * 1024) {
+        window.alert("Choose a CSV file no larger than 10 MiB for this preview.");
+        event.target.value = "";
+        return;
+      }
+      try {
+        const parsed = parseCsv(await file.text());
+        loadData(parsed.names, parsed.values, file.name, false);
+      } catch (error) {
+        window.alert(error.message || "Could not read that CSV.");
+      }
+      event.target.value = "";
+    });
+
+    loadData(sample[0], sample.slice(1), sourceName, true);
+  </script>
+</body>
+</html>
