@@ -96,6 +96,10 @@ RIL is designed to run locally. CSV analysis and model training use files provid
 
 Treat all statistical output as exploratory. Check study design, assumptions, data quality, and relevant literature before drawing conclusions. In particular, results do not prove causation or novelty.
 
+## Contributing and security
+
+Bug reports, feature requests, and pull requests are welcome. Read [`CONTRIBUTING.md`](CONTRIBUTING.md) for the development setup and contribution guidelines. For security concerns, follow [`SECURITY.md`](SECURITY.md); do not post vulnerability details in a public issue.
+
 ## Project structure
 
 ```text
@@ -108,6 +112,13 @@ docs/                   Architecture, methodology, decisions, and project notes
 handoff/                Project handoff notes
 requirements.txt        Core Python dependencies
 requirements-gpu.txt    Optional CUDA dependency
+.github/                 CI workflow and GitHub issue/PR templates
+CONTRIBUTING.md         Contribution guide
+SECURITY.md             Security reporting policy
 ```
 
 For architecture and project notes, see [`docs/architecture.md`](docs/architecture.md), [`docs/decisions.md`](docs/decisions.md), and [`docs/roadmap.md`](docs/roadmap.md).
+
+## License
+
+This repository does not currently include an open-source license. Until one is selected and added, do not assume permission to reuse, modify, or distribute the code.
